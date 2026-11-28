@@ -24,3 +24,8 @@ jobs:
     docker-scan:
         uses: ./.github/workflows/docker-scans.yml
         secrets: inherit
+
+    # Docker Check
+    sonar-scan:
+        uses: ./.github/workflows/sonar-scan.yml
+        secrets: inherit

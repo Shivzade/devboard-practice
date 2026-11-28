@@ -1,0 +1,21 @@
+# Goal - To check weather application code coverage dosent have security threats issues
+
+name: Sonar Qube Scan
+
+on:
+    workflow_call:
+
+
+jobs:
+    sonar-scanner:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Code Checkout
+              uses: actions/checkout@v7
+
+            - name: SonarQube Scan
+              uses: SonarSource/sonarqube-scan-action@8.5.1
+              env:
+               SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+               SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+    
