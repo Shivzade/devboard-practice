@@ -5,7 +5,7 @@ on:
 
 jobs:
     Test:
-        runs-on: ubuntu-latest
+        runs-on: ubutu-latest
         steps:
 
             - name: Set up Go
@@ -16,18 +16,20 @@ jobs:
                 check-latest: false
                 cache-dependency-path: 'go.sum'
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
+            - name: Setup Node Js
+              uses: actions/setup-node@v6
               with:
-                node-version: '22'
-                cache: 'npm'
-                cache-dependency-path: 'frontend/package-lock.json'
+                node-version: "24"
+                cache: npm
+                cache-dependency-path: frontend\package-lock.json
 
-            - name: Install Frontend Dependencies & Run Tests
+            - name: Install Dependencies
+              run: npm ci --legacy-peer-deps
               working-directory: frontend
-              run: |
-               npm ci
-               npm run test
+
+            - name: Run Tests
+              run: npm run test
+              working-directory: frontend
 
             - name: Run Tests
               run: go test
