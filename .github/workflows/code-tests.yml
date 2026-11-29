@@ -5,7 +5,7 @@ on:
 
 jobs:
     Test:
-        runs-on: ubutu-latest
+        runs-on: ubuntu-latest
         steps:
 
             - name: Set up Go
