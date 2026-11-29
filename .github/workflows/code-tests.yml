@@ -1,0 +1,32 @@
+name: Code Tests
+
+on:
+    workflow_call:
+
+jobs:
+    Test:
+        runs-on: ububtu-latest
+        steps:
+
+            - name: Set up Go
+              uses: actions/setup-go@v7
+              with:
+                go-version: "1.23"
+                go-version-file: 'go.mod'
+                check-latest: false
+                cache-dependency-path: 'go.sum'
+
+            - name: Setup Node Js
+              uses: actions/setup-node@v6
+              with:
+                node-version: "24"
+                cache: npm
+                dependency-path: frontend\package-lock.json
+
+            - name: Run Tests
+              run: npm run test
+              working-directory: frontend
+
+            - name: Run Tests
+              run: go test
+              working-directory: backend

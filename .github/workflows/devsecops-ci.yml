@@ -16,16 +16,26 @@ jobs:
     secrets-scanning:
         uses: ./.github/workflows/secret-scanning.yml
 
-    # Dependency Scanning
-    dependency-scan:
+    # Dependency Checks
+    dependency-checks:
         uses: ./.github/workflows/dependency-scan.yml
 
-    # Docker Check
-    docker-scan:
+    # Docker Checks
+    docker-checks:
         uses: ./.github/workflows/docker-scans.yml
         secrets: inherit
 
-    # Docker Check
-    sonar-scan:
+    # Sonar Checks
+    sonar-qube:
         uses: ./.github/workflows/sonar-scan.yml
+        secrets: inherit
+
+    # Code Tests
+    code-tests:
+        uses: ./.github/workflows/code-tests.yml
+
+    # Push-to-docker-hub
+    docker-push:
+        uses: ./.github/workflows/docker-push.yml
+        needs: [code-quality,code-tests,sonar-qube,docker-checks,dependency-checks,secrets-scanning]
         secrets: inherit
