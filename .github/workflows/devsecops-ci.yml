@@ -8,6 +8,7 @@ on:
 
 jobs:
 
+    ## --------- CI ---------
     # Code Stage (with Shift Left)
     code-quality:
         uses: ./.github/workflows/code-quality.yml
@@ -38,4 +39,10 @@ jobs:
     docker-push:
         uses: ./.github/workflows/docker-push.yml
         needs: [code-quality,code-tests,sonar-qube,docker-checks,dependency-checks,secrets-scanning]
+        secrets: inherit
+
+    ## --------- CD ---------
+    deploy:
+        needs: [docker-push]
+        uses: ./.github/workflows/deploy.yml
         secrets: inherit
