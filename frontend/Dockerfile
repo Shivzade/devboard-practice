@@ -1,11 +1,10 @@
-# Stage 1: Build frontend
-FROM dhi.io/node:26-dev AS builder
+FROM dhi.io/node:22-dev AS builder
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --legacy-peer-deps
+RUN npm install --legacy-peer-deps
 
 COPY . .
 
@@ -13,8 +12,7 @@ RUN npm run build \
     && npm install --prefix /serve-app --omit=dev serve@14.2.4 \
     && test -x /serve-app/node_modules/.bin/serve
 
-# Stage 2: Runtime
-FROM dhi.io/node:26 AS runner
+FROM dhi.io/node:22 AS runner
 
 WORKDIR /app
 
