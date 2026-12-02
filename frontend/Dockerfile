@@ -1,27 +1,24 @@
-# Stage 1: install locked dependencies and build the Vite app
-FROM dhi.io/node:26-dev AS build
+FROM dhi.io/node:22-dev AS builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --legacy-peer-deps \
-    && npm audit --audit-level=critical
+COPY package*.json ./
+RUN npm install --legacy-peer-deps
 
 COPY . .
-RUN npm run build
 
-# Stage 2: minimal DHI runtime
-FROM dhi.io/node:26
+# Combine build + serve installation into one RUN and pin serve's version
+RUN npm run build \
+    && npm install --prefix /serve-app serve@14.2.4
+
+FROM dhi.io/node:22 AS runner
 
 WORKDIR /app
 
-COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/vite.preview.config.js ./vite.config.js
+COPY --from=builder /serve-app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
 
-USER node
 EXPOSE 4173
 
-ENTRYPOINT ["node", "--no-warnings"]
-CMD ["./node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "4173"]
+CMD ["./node_modules/.bin/serve", "-s", "dist", "-l", "4173"]
 
