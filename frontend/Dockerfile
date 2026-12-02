@@ -9,13 +9,9 @@ RUN npm install --legacy-peer-deps
 
 COPY . .
 
-RUN npm run build
-
-# Install production web server separately
-RUN npm install --prefix /serve-app --omit=dev serve@14.2.4
-
-# Verify serve executable exists
-RUN test -x /serve-app/node_modules/.bin/serve
+RUN npm run build \
+    && npm install --prefix /serve-app --omit=dev serve@14.2.4 \
+    && test -x /serve-app/node_modules/.bin/serve
 
 FROM dhi.io/node:22 AS runner
 
