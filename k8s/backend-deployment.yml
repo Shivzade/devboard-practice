@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: devboard-backend
-        image: shivzade/devboardbackend:latest
+        image: trainwithshubham/devboard-backend:latest
         ports:
           - containerPort: 8080
         env:
