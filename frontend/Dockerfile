@@ -1,17 +1,18 @@
-
-# Stage 1: Build frontend
+# Stage 1: Build
 FROM dhi.io/node:26-dev AS builder
 
 WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --legacy-peer-deps
+RUN npm install --legacy-peer-deps
 
 COPY . .
 
-RUN npm run build \
-    && npm install --prefix /serve-app --omit=dev serve@14.2.4 \
+RUN npm run build
+
+# Install serve independently
+RUN npm install --prefix /serve-app --omit=dev serve@14.2.4 \
     && test -x /serve-app/node_modules/.bin/serve
 
 # Stage 2: Runtime
@@ -25,4 +26,3 @@ COPY --from=builder /app/dist ./dist
 EXPOSE 4173
 
 CMD ["./node_modules/.bin/serve", "-s", "dist", "-l", "4173"]
-
