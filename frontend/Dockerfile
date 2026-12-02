@@ -1,23 +1,30 @@
-FROM dhi.io/node:22-dev AS builder
+# Stage 1 (Builder Stage ) - Used to build packages and apps
+FROM node:24 AS builder
 
+# This will create a folder and make it as PWD
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install --legacy-peer-deps
-
+# Copy all the code
 COPY . .
 
-# Combine build + serve installation into one RUN and pin serve's version
-RUN npm run build \
-    && npm install --prefix /serve-app serve@14.2.4
+# This will install all the packages
+RUN npm install --legacy-peer-deps
 
-FROM dhi.io/node:22 AS runner
+# This will create a folder call /dist
+RUN npm run build  --legacy-peer-deps
+
+
+#------------ Stage 1 complete --------
+
+#Stage 2 (runner Stage) - Used to run the application from the builder stage
+FROM node:24-alpine AS runner
 
 WORKDIR /app
 
-COPY --from=builder /serve-app/node_modules ./node_modules
+COPY package.json . 
+
+RUN npm install -g vite
+
 COPY --from=builder /app/dist ./dist
 
-EXPOSE 4173
-
-CMD ["./node_modules/.bin/serve", "-s", "dist", "-l", "4173"]
+CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "4173"]
