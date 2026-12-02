@@ -1,34 +1,30 @@
-# Stage 1 — build the app
-FROM dhi.io/node:26-dev AS build
+# Stage 1 (Builder Stage ) - Used to build packages and apps
+FROM node:24 AS builder
 
+# This will create a folder and make it as PWD
 WORKDIR /app
 
-COPY package*.json ./
-
-RUN npm install --legacy-peer-deps
-
-# Install vite explicitly if not already in package.json
-RUN npm list vite > /dev/null 2>&1 || npm install --no-save vite@5.4.11
-
+# Copy all the code
 COPY . .
 
-RUN npm run build
+# This will install all the packages
+RUN npm install --legacy-peer-deps
 
-# Stage 2 — distroless runtime (minimal, secure)
-FROM dhi.io/node:26
+# This will create a folder call /dist
+RUN npm run build  --legacy-peer-deps
+
+
+#------------ Stage 1 complete --------
+
+#Stage 2 (runner Stage) - Used to run the application from the builder stage
+FROM node:24-alpine AS runner
 
 WORKDIR /app
 
-# Copy built files from builder
-COPY --from=build /app/dist ./dist
+COPY package.json . 
 
-# Copy all node_modules from builder (includes vite)
-COPY --from=build /app/node_modules ./node_modules
+RUN npm install -g vite
 
-COPY vite.preview.config.js ./vite.config.js
+COPY --from=builder /app/dist ./dist
 
-EXPOSE 4173
-
-# Use exec form for proper signal handling
-ENTRYPOINT ["node", "--no-warnings"]
-CMD ["./node_modules/.bin/vite", "preview", "--host", "0.0.0.0", "--port", "4173"]
+CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "4173"] 
