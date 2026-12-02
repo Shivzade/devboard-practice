@@ -1,3 +1,4 @@
+
 # Stage 1: Build
 FROM dhi.io/node:26-dev AS builder
 
@@ -9,11 +10,9 @@ RUN npm install --legacy-peer-deps
 
 COPY . .
 
-RUN npm run build
-
-# Install serve independently
-RUN npm install --prefix /serve-app --omit=dev serve@14.2.4 \
-    && test -x /serve-app/node_modules/.bin/serve
+RUN npm run build \
+    && npm install --prefix /serve-app --omit=dev serve@14.2.4 \
+    && test -f /serve-app/node_modules/serve/build/main.js
 
 # Stage 2: Runtime
 FROM dhi.io/node:26 AS runner
@@ -25,4 +24,4 @@ COPY --from=builder /app/dist ./dist
 
 EXPOSE 4173
 
-CMD ["./node_modules/.bin/serve", "-s", "dist", "-l", "4173"]
+CMD ["node", "./node_modules/serve/build/main.js", "-s", "dist", "-l", "4173"]
